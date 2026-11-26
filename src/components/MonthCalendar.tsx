@@ -40,8 +40,6 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   const lastDayOfMonth = new Date(year, month + 1, 0);
   const daysInMonth = lastDayOfMonth.getDate();
 
-  // Day of week for first day (0 = Sunday, 1 = Monday)
-  // In Europe, Monday is first day of week:
   let startingDayOfWeek = firstDayOfMonth.getDay() - 1;
   if (startingDayOfWeek === -1) startingDayOfWeek = 6;
 
@@ -61,77 +59,59 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   return (
     <div className="space-y-6">
       {/* Calendar Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xs">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
-            <Clock className="w-5 h-5" />
+          <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">
+            <Clock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
               {monthNames[month]} {year}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Maandkalender academiejaar 2026-2027
+            <p className="text-xs text-zinc-500 font-mono">
+              Maandoverzicht academiejaar 2026–2027
             </p>
           </div>
         </div>
 
         {/* Quick Month Jumps & Arrows */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-            <button
-              onClick={() => setCurrentDate(new Date(2026, 8, 1))}
-              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
-                month === 8 && year === 2026 ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Sep
-            </button>
-            <button
-              onClick={() => setCurrentDate(new Date(2026, 9, 1))}
-              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
-                month === 9 && year === 2026 ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Okt
-            </button>
-            <button
-              onClick={() => setCurrentDate(new Date(2026, 10, 1))}
-              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
-                month === 10 && year === 2026 ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Nov
-            </button>
-            <button
-              onClick={() => setCurrentDate(new Date(2026, 11, 1))}
-              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
-                month === 11 && year === 2026 ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Dec
-            </button>
-            <button
-              onClick={() => setCurrentDate(new Date(2027, 0, 1))}
-              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
-                month === 0 && year === 2027 ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Jan
-            </button>
+          <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800/60 p-1 rounded-lg text-xs font-semibold">
+            {[
+              { m: 8, y: 2026, label: 'Sep' },
+              { m: 9, y: 2026, label: 'Okt' },
+              { m: 10, y: 2026, label: 'Nov' },
+              { m: 11, y: 2026, label: 'Dec' },
+              { m: 0, y: 2027, label: 'Jan' }
+            ].map((item) => {
+              const isActive = month === item.m && year === item.y;
+              return (
+                <button
+                  key={item.label}
+                  onClick={() => setCurrentDate(new Date(item.y, item.m, 1))}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                    isActive
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-1">
             <button
               onClick={handlePrevMonth}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition cursor-pointer"
               title="Vorige maand"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={handleNextMonth}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition cursor-pointer"
               title="Volgende maand"
             >
               <ChevronRight className="w-4 h-4" />
@@ -141,23 +121,23 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
       </div>
 
       {/* Calendar Grid */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 overflow-hidden shadow-2xs">
         {/* Day Header Row */}
-        <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-center py-2.5 text-xs font-bold text-slate-600 dark:text-slate-400">
-          <div>Maandag</div>
-          <div>Dinsdag</div>
-          <div>Woensdag</div>
-          <div>Donderdag</div>
-          <div>Vrijdag</div>
-          <div className="text-slate-400 dark:text-slate-500">Zaterdag</div>
-          <div className="text-slate-400 dark:text-slate-500">Zondag</div>
+        <div className="grid grid-cols-7 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-center py-2.5 text-xs font-mono font-bold text-zinc-500">
+          <div>MAAN</div>
+          <div>DINS</div>
+          <div>WOEN</div>
+          <div>DOND</div>
+          <div>VRIJ</div>
+          <div className="text-zinc-400">ZATE</div>
+          <div className="text-zinc-400">ZOND</div>
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-zinc-100 dark:divide-zinc-800/60">
           {/* Blank leading slots */}
           {leadingBlanks.map((_, i) => (
-            <div key={`blank-${i}`} className="min-h-[110px] bg-slate-50/40 dark:bg-slate-950/20 p-2" />
+            <div key={`blank-${i}`} className="min-h-[110px] bg-zinc-50/40 dark:bg-zinc-950/20 p-2" />
           ))}
 
           {/* Days */}
@@ -167,7 +147,6 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
               (item) => item.date === dateStr || (item.endDate && dateStr >= item.date && dateStr <= item.endDate)
             );
             const week = getWeekForDate(dateStr);
-            const isToday = false; // demo fixed date in 2026
 
             return (
               <div
@@ -177,30 +156,24 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                     setSelectedDayItems({ date: dateStr, items: dayItems });
                   }
                 }}
-                className={`min-h-[120px] p-2 transition flex flex-col justify-between ${
-                  dayItems.length > 0 ? 'cursor-pointer hover:bg-indigo-50/30 dark:hover:bg-indigo-950/20' : ''
-                } ${isToday ? 'bg-indigo-50/50 dark:bg-indigo-950/40' : ''}`}
+                className={`min-h-[110px] p-2 transition flex flex-col justify-between ${
+                  dayItems.length > 0 ? 'cursor-pointer hover:bg-zinc-100/40 dark:hover:bg-zinc-800/40' : ''
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span
-                      className={`text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
-                        isToday
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
+                    <span className="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
                       {day}
                     </span>
                     {week && (
-                      <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                        {week.weekNumber > 0 && week.weekNumber <= 12 ? `LW${week.weekNumber}` : week.name.slice(0, 4)}
+                      <span className="text-[9px] font-mono font-semibold text-zinc-400">
+                        {week.weekNumber > 0 && week.weekNumber <= 12 ? `W${week.weekNumber}` : week.name.slice(0, 4)}
                       </span>
                     )}
                   </div>
 
                   {/* Day Badges */}
-                  <div className="space-y-1 overflow-hidden max-h-[85px]">
+                  <div className="space-y-1 overflow-hidden max-h-[75px]">
                     {dayItems.slice(0, 3).map((item) => {
                       const color = getCourseColor(item.courseId);
                       const isDeadline = item.category === 'deadline';
@@ -213,18 +186,18 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                             e.stopPropagation();
                             onSelectItem(item);
                           }}
-                          className={`px-1.5 py-0.5 rounded text-[11px] font-medium truncate flex items-center gap-1 transition ${
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-medium truncate flex items-center gap-1 transition ${
                             isDeadline
-                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-300 dark:border-rose-800'
+                              ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300 border border-red-200 dark:border-red-900'
                               : isExam
-                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
-                              : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
+                              ? 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                              : 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
                           }`}
                           title={`${item.courseName}: ${item.title}`}
                         >
                           <span
                             className="w-1.5 h-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: color?.hex || '#6366f1' }}
+                            style={{ backgroundColor: color?.hex || '#71717a' }}
                           />
                           <span className="truncate">{item.title}</span>
                         </div>
@@ -232,7 +205,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                     })}
 
                     {dayItems.length > 3 && (
-                      <div className="text-[10px] font-semibold text-slate-400 pl-1">
+                      <div className="text-[10px] font-mono font-semibold text-zinc-400 pl-1">
                         +{dayItems.length - 3} meer...
                       </div>
                     )}
@@ -246,26 +219,26 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
 
       {/* Day Details Drawer/Modal */}
       {selectedDayItems && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl max-w-lg w-full p-5 shadow-xl border border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   Planning voor {formatDutchDate(selectedDayItems.date, { includeYear: true })}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-500 font-mono">
                   {selectedDayItems.items.length} onderdeel/onderdelen gepland
                 </p>
               </div>
               <button
                 onClick={() => setSelectedDayItems(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold p-1 cursor-pointer"
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-sm font-bold p-1 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="mt-4 space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
               {selectedDayItems.items.map((item) => {
                 const color = getCourseColor(item.courseId);
                 return (
@@ -275,40 +248,39 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                       setSelectedDayItems(null);
                       onSelectItem(item);
                     }}
-                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 cursor-pointer transition bg-slate-50 dark:bg-slate-800/50"
+                    className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer transition bg-zinc-50/50 dark:bg-zinc-800/40"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${color?.badge || 'bg-slate-200'}`}>
+                      <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                         {item.courseName}
                       </span>
                       {item.weight && (
-                        <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                        <span className="text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200">
                           Gewicht: {item.weight}
                         </span>
                       )}
                     </div>
-                    <div className="font-bold text-sm text-slate-900 dark:text-white mt-1.5">
+                    <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 mt-1">
                       {item.title}
                     </div>
                     {item.description && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                      <p className="text-xs text-zinc-500 mt-1 line-clamp-2">
                         {item.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500">
+                    <div className="flex items-center gap-3 mt-2 text-[11px] font-mono text-zinc-400">
                       {item.time && <span>⏰ {item.time}</span>}
                       {item.location && <span>📍 {item.location}</span>}
-                      {item.category && <span className="capitalize">🏷️ {item.category.replace('_', ' ')}</span>}
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex justify-end">
               <button
                 onClick={() => setSelectedDayItems(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 cursor-pointer"
               >
                 Sluiten
               </button>

@@ -5,7 +5,6 @@ import {
   Upload, 
   CheckCircle2, 
   AlertCircle, 
-  Sparkles, 
   Eye, 
   FileUp, 
   ScanLine,
@@ -47,10 +46,8 @@ export const FileManager: React.FC<FileManagerProps> = ({
 
     reader.onload = (e) => {
       const content = (e.target?.result as string) || '';
-      // Simulate brief OCR/parsing processing delay
       setTimeout(() => {
         let textToParse = content;
-        // If binary or image without OCR text, produce intelligent detected schedule entries based on filename
         if (!content || content.startsWith('data:image')) {
           textToParse = `Lesplanning uit bestand: ${file.name}\nWeek 8 Deadline opdracht\nWeek 10 Toets kennis\nWeek 12 Examenbriefing`;
         }
@@ -130,29 +127,29 @@ export const FileManager: React.FC<FileManagerProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`p-8 rounded-3xl border-2 border-dashed transition-all duration-200 text-center relative overflow-hidden ${
+        className={`p-8 rounded-xl border border-dashed transition-all duration-150 text-center relative overflow-hidden ${
           isDragging
-            ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 ring-4 ring-indigo-500/10'
-            : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400'
+            ? 'border-zinc-900 bg-zinc-100/60 dark:border-zinc-100 dark:bg-zinc-800/60'
+            : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400'
         }`}
       >
         <div className="max-w-xl mx-auto space-y-3">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-inner">
-            <Upload className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 flex items-center justify-center mx-auto">
+            <Upload className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Sleep nieuwe bestanden hierheen om te scannen
+            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              Sleep extra planningen of handleidingen hierheen
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Upload PDF-lesplanningen, afbeeldingen/screenshots van Toledo, studiehandleidingen of documenten.
+            <p className="text-xs text-zinc-500 mt-1">
+              Upload PDF-lesplanningen, screenshots van Toledo of documenten.
             </p>
           </div>
 
           <div className="pt-2">
-            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
-              <FileUp className="w-4 h-4" />
-              <span>Kies Bestand vanaf computer</span>
+            <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-semibold text-xs transition cursor-pointer">
+              <FileUp className="w-3.5 h-3.5" />
+              <span>Selecteer bestand</span>
               <input
                 type="file"
                 className="hidden"
@@ -161,77 +158,63 @@ export const FileManager: React.FC<FileManagerProps> = ({
               />
             </label>
           </div>
-
-          <div className="text-[11px] text-slate-400 flex items-center justify-center gap-4 pt-2">
-            <span>✓ Automatische datumherkenning</span>
-            <span>✓ Detectie deadlines & examens</span>
-            <span>✓ Toledo & E-learning compatibel</span>
-          </div>
         </div>
 
         {/* Scanning Loader Overlay */}
         {isScanning && (
-          <div className="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20">
-            <div className="relative">
-              <ScanLine className="w-12 h-12 text-indigo-600 animate-pulse" />
-              <div className="absolute inset-0 border-2 border-indigo-500 rounded-lg animate-ping opacity-20" />
+          <div className="absolute inset-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-20">
+            <ScanLine className="w-8 h-8 text-zinc-900 dark:text-zinc-100 animate-pulse" />
+            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 font-mono">
+              Analyseren van {currentFileName}...
             </div>
-            <div className="text-sm font-bold text-slate-900 dark:text-white">
-              Document analyseren & datums extraheren...
-            </div>
-            <p className="text-xs text-slate-500">Bezig met parseren van {currentFileName}</p>
           </div>
         )}
       </div>
 
-      {/* Scanned Proposals Modal / Review View */}
+      {/* Scanned Proposals Modal */}
       {scannedProposals && (
-        <div className="p-6 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-4">
+        <div className="p-5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white mb-1">
-                <Sparkles className="w-3 h-3" />
-                <span>Nieuwe Gebeurtenissen Gevonden</span>
-              </div>
-              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <h4 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 {scannedProposals.length} onderdelen herkend in &ldquo;{currentFileName}&rdquo;
               </h4>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setScannedProposals(null)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
               >
                 Annuleren
               </button>
               <button
                 onClick={handleApproveAll}
-                className="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 flex items-center gap-1.5 cursor-pointer"
               >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Alles Toevoegen aan Agenda</span>
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Toevoegen aan Agenda</span>
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
             {scannedProposals.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900 shadow-xs space-y-1"
+                className="p-3 bg-white dark:bg-zinc-950 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs space-y-1"
               >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                <div className="flex items-center justify-between font-mono text-[11px]">
+                  <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     {item.courseName}
                   </span>
-                  <span className="font-semibold text-slate-500">
+                  <span className="text-zinc-400">
                     📅 {item.date} {item.weekNumber ? `(LW${item.weekNumber})` : ''}
                   </span>
                 </div>
-                <div className="font-bold text-xs text-slate-900 dark:text-white">
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-slate-500 line-clamp-1">
+                <div className="text-[11px] text-zinc-500 line-clamp-1">
                   {item.description}
                 </div>
               </div>
@@ -241,41 +224,41 @@ export const FileManager: React.FC<FileManagerProps> = ({
       )}
 
       {/* List of currently processed files */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-600" />
-            <span>Reeds Verwerkte Bestanden & Toledo Planningen ({files.length})</span>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200/80 dark:border-zinc-800">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-zinc-500" />
+            <span>Reeds Verwerkte Toledo Planningen ({files.length})</span>
           </h3>
-          <span className="text-xs text-slate-500">
-            Alle data reeds geïmporteerd in je agenda
+          <span className="text-[11px] font-mono text-zinc-500">
+            Reeds geïmporteerd
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {files.map((file) => (
             <div
               key={file.id}
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start gap-3 hover:border-indigo-300 dark:hover:border-indigo-700 transition"
+              className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-start gap-3"
             >
-              <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
-                <FileText className="w-5 h-5" />
+              <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 shrink-0">
+                <FileText className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-1">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                     {file.name}
                   </h4>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  {(file.size / 1024).toFixed(0)} KB • {file.type.split('/')[1]?.toUpperCase() || 'FILE'}
+                <p className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                  {(file.size / 1024).toFixed(0)} KB · {file.type.split('/')[1]?.toUpperCase() || 'FILE'}
                 </p>
-                <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                    {file.extractedItemsCount} items geëxtraheerd
+                <div className="mt-2 pt-1.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-[10px] font-mono">
+                  <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                    {file.extractedItemsCount} items
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-zinc-400">
                     {file.uploadDate}
                   </span>
                 </div>

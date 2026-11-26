@@ -17,7 +17,7 @@ import { generateICal, downloadFile } from './utils/calendar';
 export function App() {
   // Persistence via localStorage: defaults directly to the complete baked-in UCLL 2026-2027 dataset
   const [items, setItems] = useState<AgendaItem[]>(() => {
-    const saved = localStorage.getItem('ucll_agenda_items_v2');
+    const saved = localStorage.getItem('ucll_agenda_items_v3');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -29,7 +29,7 @@ export function App() {
   });
 
   const [files, setFiles] = useState<UploadedFileRecord[]>(() => {
-    const saved = localStorage.getItem('ucll_uploaded_files_v2');
+    const saved = localStorage.getItem('ucll_uploaded_files_v3');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -68,12 +68,12 @@ export function App() {
 
   // Persist items
   useEffect(() => {
-    localStorage.setItem('ucll_agenda_items_v2', JSON.stringify(items));
+    localStorage.setItem('ucll_agenda_items_v3', JSON.stringify(items));
   }, [items]);
 
   // Persist files
   useEffect(() => {
-    localStorage.setItem('ucll_uploaded_files_v2', JSON.stringify(files));
+    localStorage.setItem('ucll_uploaded_files_v3', JSON.stringify(files));
   }, [files]);
 
   // Filter items
@@ -132,8 +132,12 @@ export function App() {
   };
 
   const handleResetToDefault = () => {
+    localStorage.removeItem('ucll_agenda_items');
+    localStorage.removeItem('ucll_uploaded_files');
     localStorage.removeItem('ucll_agenda_items_v2');
     localStorage.removeItem('ucll_uploaded_files_v2');
+    localStorage.removeItem('ucll_agenda_items_v3');
+    localStorage.removeItem('ucll_uploaded_files_v3');
     setItems(INITIAL_AGENDA_ITEMS);
     setFiles(INITIAL_FILES);
   };

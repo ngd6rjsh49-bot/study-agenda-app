@@ -96,7 +96,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
                       ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
                       : item.category === 'exam' || item.category === 'test_pe'
                       ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
-                      : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'
+                      : 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
                   }`}
                 >
                   {item.category.replace('_', ' ')}
@@ -120,7 +120,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                <Calendar className="w-4 h-4 text-indigo-500 shrink-0" />
+                <Calendar className="w-4 h-4 text-zinc-500 shrink-0" />
                 <div>
                   <div className="text-[10px] text-slate-400">Datum</div>
                   <div className="font-semibold">{formatDutchDate(item.date, { includeYear: true })}</div>
@@ -128,7 +128,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                <Clock className="w-4 h-4 text-indigo-500 shrink-0" />
+                <Clock className="w-4 h-4 text-zinc-500 shrink-0" />
                 <div>
                   <div className="text-[10px] text-slate-400">Tijdstip / Duur</div>
                   <div className="font-semibold">{item.time || 'Hele dag / Lesblok'}</div>
@@ -137,7 +137,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
 
               {item.location && (
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center gap-2 text-slate-600 dark:text-slate-300 col-span-2">
-                  <MapPin className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <MapPin className="w-4 h-4 text-zinc-500 shrink-0" />
                   <div>
                     <div className="text-[10px] text-slate-400">Locatie & Hulpmiddelen</div>
                     <div className="font-semibold">{item.location}</div>
@@ -163,7 +163,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
                 type="text"
                 value={editedTitle}
                 onChange={(e) => setEditedTitle(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-100"
               />
             </div>
 
@@ -266,7 +266,7 @@ export const ItemDetailModal: React.FC<ItemModalProps> = ({
               </button>
               <button
                 onClick={handleSave}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800"
               >
                 <Save className="w-4 h-4" />
                 <span>Opslaan</span>
@@ -475,7 +475,7 @@ export const AddItemModal: React.FC<{
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
+              className="px-5 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 shadow-sm"
             >
               Toevoegen aan Agenda
             </button>

@@ -61,12 +61,12 @@ export const INITIAL_COURSES: Course[] = [
     shortName: 'Office',
     description: 'Word, PowerPoint, Excel, OneNote & Teams, inclusief klaviertoetsen en opdrachten.',
     color: {
-      bg: 'bg-indigo-50 dark:bg-indigo-950/40',
-      text: 'text-indigo-700 dark:text-indigo-300',
-      border: 'border-indigo-200 dark:border-indigo-800',
-      badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300',
-      hex: '#4f46e5',
-      gradient: 'from-indigo-500 to-blue-600'
+      bg: 'bg-blue-50 dark:bg-blue-950/40',
+      text: 'text-blue-700 dark:text-blue-300',
+      border: 'border-blue-200 dark:border-blue-800',
+      badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300',
+      hex: '#2563eb',
+      gradient: 'from-blue-600 to-sky-600'
     },
     evaluationScheme: [
       {

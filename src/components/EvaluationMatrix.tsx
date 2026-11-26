@@ -39,7 +39,7 @@ export const EvaluationMatrix: React.FC<EvaluationMatrixProps> = ({ courses }) =
                 onClick={() => setSelectedCourseId(course.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                   isSelected
-                    ? `${course.color.badge} ring-2 ring-indigo-500/30 shadow-sm`
+                    ? `${course.color.badge} ring-1 ring-zinc-900/20 dark:ring-zinc-100/20 shadow-xs`
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
@@ -99,7 +99,7 @@ export const EvaluationMatrix: React.FC<EvaluationMatrixProps> = ({ courses }) =
                 >
                   <td className="px-4 py-4 font-bold text-slate-900 dark:text-white">
                     <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
                       <span>{item.activity}</span>
                     </div>
                   </td>
@@ -130,7 +130,7 @@ export const EvaluationMatrix: React.FC<EvaluationMatrixProps> = ({ courses }) =
 
         {/* Special Course Notes */}
         <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
           <div>
             {activeCourse.id === 'projectmanagement' && (
               <p>
