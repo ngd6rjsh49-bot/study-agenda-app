@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { AgendaItem, Course } from '../types';
 import { 
-  AlertTriangle, 
   CheckCircle2, 
   Circle, 
   Clock, 
-  Calendar, 
-  Filter, 
-  Sparkles,
+  MapPin, 
+  Calendar,
+  Filter,
+  Check,
   Flame,
-  Award
+  AlertCircle
 } from 'lucide-react';
-import { formatDutchDate, getDaysRemaining } from '../utils/calendar';
+import { formatDutchDate, formatDayBadge } from '../utils/calendar';
 import confetti from 'canvas-confetti';
 
 interface DeadlineTrackerProps {
@@ -27,43 +27,42 @@ export const DeadlineTracker: React.FC<DeadlineTrackerProps> = ({
   onToggleComplete,
   onSelectItem
 }) => {
-  const [filter, setFilter] = useState<'pending' | 'completed' | 'all'>('pending');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'deadlines' | 'exams' | 'homework'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'completed'>('pending');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'deadline' | 'exam'>('all');
 
   const getCourseColor = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.color;
   };
 
-  // Only consider deadlines, exams, PE tests, and homework
-  const trackableItems = items.filter(
-    (i) => i.category === 'deadline' || i.category === 'exam' || i.category === 'test_pe' || i.category === 'homework'
+  // Only trackables: deadlines and exams/tests
+  const allDeliverables = items.filter(
+    i => i.category === 'deadline' || i.category === 'exam' || i.category === 'test_pe'
   );
 
-  // Filter based on completion status
-  let filtered = trackableItems.filter((item) => {
-    if (filter === 'pending') return !item.completed;
-    if (filter === 'completed') return item.completed;
+  let displayed = allDeliverables.filter(item => {
+    if (activeFilter === 'pending') return !item.completed;
+    if (activeFilter === 'completed') return item.completed;
     return true;
   });
 
-  // Filter based on type
-  if (typeFilter === 'deadlines') {
-    filtered = filtered.filter(i => i.category === 'deadline');
-  } else if (typeFilter === 'exams') {
-    filtered = filtered.filter(i => i.category === 'exam' || i.category === 'test_pe');
-  } else if (typeFilter === 'homework') {
-    filtered = filtered.filter(i => i.category === 'homework');
+  if (categoryFilter !== 'all') {
+    if (categoryFilter === 'deadline') {
+      displayed = displayed.filter(i => i.category === 'deadline');
+    } else {
+      displayed = displayed.filter(i => i.category === 'exam' || i.category === 'test_pe');
+    }
   }
 
-  // Sort by date ascending
-  filtered.sort((a, b) => a.date.localeCompare(b.date));
+  // Sort chronologically
+  displayed.sort((a, b) => a.date.localeCompare(b.date));
 
-  const pendingCount = trackableItems.filter(i => !i.completed).length;
-  const completedCount = trackableItems.filter(i => i.completed).length;
+  const pendingCount = allDeliverables.filter(i => !i.completed).length;
+  const completedCount = allDeliverables.filter(i => i.completed).length;
 
-  const handleToggle = (id: string, currentlyCompleted: boolean) => {
+  const handleToggle = (e: React.MouseEvent, id: string, completed: boolean) => {
+    e.stopPropagation();
     onToggleComplete(id);
-    if (!currentlyCompleted) {
+    if (!completed) {
       confetti({
         particleCount: 60,
         spread: 70,
@@ -72,213 +71,255 @@ export const DeadlineTracker: React.FC<DeadlineTrackerProps> = ({
     }
   };
 
-  return (
-    <div className="space-y-6 pb-12">
-      {/* Overview Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-            <Flame className="w-6 h-6 animate-bounce" />
+  // Group displayed items into chronological phases
+  const phase1 = displayed.filter(i => i.date <= '2026-11-01'); // Tot en met Lesweek 6
+  const phase2 = displayed.filter(i => i.date > '2026-11-01' && i.date <= '2026-11-15'); // Lesweek 7 (Toetsweek)
+  const phase3 = displayed.filter(i => i.date > '2026-11-15' && i.date <= '2026-12-20'); // Lesweek 8 - 12
+  const phase4 = displayed.filter(i => i.date > '2026-12-20'); // Januari Examenblok
+
+  const renderItemCard = (item: AgendaItem) => {
+    const color = getCourseColor(item.courseId);
+    const { dayName, dayNum, monthName } = formatDayBadge(item.date);
+    const isDeadline = item.category === 'deadline';
+
+    return (
+      <div
+        key={item.id}
+        onClick={() => onSelectItem(item)}
+        className={`group p-4 rounded-xl border transition-all duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer ${
+          item.completed
+            ? 'bg-zinc-50/60 dark:bg-zinc-900/30 border-zinc-200/60 dark:border-zinc-800/60 opacity-60'
+            : isDeadline
+            ? 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-red-400 dark:hover:border-red-600 shadow-2xs'
+            : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-600 shadow-2xs'
+        }`}
+      >
+        {/* Left: Date Badge & Content */}
+        <div className="flex items-start gap-3.5 flex-1 min-w-0">
+          {/* Calendar Stamp */}
+          <div className="w-12 h-12 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 flex flex-col items-center justify-center shrink-0 font-mono">
+            <span className="text-[10px] font-bold text-zinc-400 uppercase leading-none">
+              {monthName}
+            </span>
+            <span className="text-base font-extrabold text-zinc-900 dark:text-zinc-100 leading-tight">
+              {dayNum}
+            </span>
+            <span className="text-[9px] text-zinc-500 uppercase leading-none">
+              {dayName}
+            </span>
           </div>
-          <div>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
-              {pendingCount}
+
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: color?.hex || '#71717a' }}
+                />
+                {item.courseName}
+              </span>
+
+              <span className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded uppercase ${
+                isDeadline
+                  ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300 border border-red-200 dark:border-red-900'
+                  : 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+              }`}>
+                {isDeadline ? 'Deadline' : 'Toets / Examen'}
+              </span>
+
+              {item.weekNumber && (
+                <span className="text-[10px] font-mono text-zinc-400">
+                  LW {item.weekNumber}
+                </span>
+              )}
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Openstaande deadlines & toetsen
-            </div>
+
+            <h4 className={`text-sm font-bold text-zinc-900 dark:text-zinc-100 ${item.completed ? 'line-through text-zinc-400' : ''}`}>
+              {item.title}
+            </h4>
+
+            {item.description && (
+              <p className="text-xs text-zinc-500 line-clamp-1">
+                {item.description}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-              {completedCount}
+        {/* Right: Meta & Completion Check */}
+        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-100 dark:border-zinc-800">
+          <div className="flex flex-col sm:items-end gap-1 text-right">
+            {item.weight && (
+              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
+                Gewicht: {item.weight}
+              </span>
+            )}
+            <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-1">
+              {item.time && <span>⏰ {item.time}</span>}
+              {item.location && <span>· 📍 {item.location}</span>}
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Succesvol afgerond
-            </div>
           </div>
-        </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <Award className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
-              {Math.round((completedCount / (trackableItems.length || 1)) * 100)}%
-            </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Voortgang academiejaar
-            </div>
-          </div>
+          <button
+            onClick={(e) => handleToggle(e, item.id, item.completed)}
+            className="p-1 text-zinc-400 hover:text-emerald-600 transition cursor-pointer shrink-0"
+            title={item.completed ? 'Markeer als openstaand' : 'Markeer als voltooid'}
+          >
+            {item.completed ? (
+              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+            ) : (
+              <Circle className="w-5 h-5 hover:text-emerald-500" />
+            )}
+          </button>
         </div>
       </div>
+    );
+  };
 
-      {/* Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+  return (
+    <div className="space-y-8 pb-12">
+      
+      {/* Top Filter & Progress Bar */}
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        
+        {/* Status Tabs */}
+        <div className="flex items-center gap-1">
           <button
-            onClick={() => setFilter('pending')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex-1 sm:flex-none ${
-              filter === 'pending'
-                ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+            onClick={() => setActiveFilter('pending')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeFilter === 'pending'
+                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
           >
             Nog te doen ({pendingCount})
           </button>
           <button
-            onClick={() => setFilter('completed')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex-1 sm:flex-none ${
-              filter === 'completed'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+            onClick={() => setActiveFilter('completed')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeFilter === 'completed'
+                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
           >
             Voltooid ({completedCount})
           </button>
           <button
-            onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex-1 sm:flex-none ${
-              filter === 'all'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+            onClick={() => setActiveFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeFilter === 'all'
+                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
           >
-            Alles ({trackableItems.length})
+            Alles ({allDeliverables.length})
           </button>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end text-xs">
-          <Filter className="w-3.5 h-3.5 text-slate-400" />
+        {/* Type toggle */}
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-zinc-400 text-[11px]">Filter:</span>
           <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg px-2.5 py-1.5 text-xs border border-slate-200 dark:border-slate-700 focus:outline-none cursor-pointer"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value as any)}
+            className="bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-md px-2.5 py-1 text-xs border border-zinc-200 dark:border-zinc-700 cursor-pointer focus:outline-none"
           >
-            <option value="all">Alle types</option>
-            <option value="deadlines">Alleen Deadlines</option>
-            <option value="exams">Alleen Toetsen & Examens</option>
-            <option value="homework">Alleen To Do / Huiswerk</option>
+            <option value="all">Alle deadlines & toetsen</option>
+            <option value="deadline">Enkel inleverdeadlines</option>
+            <option value="exam">Enkel toetsen & examens</option>
           </select>
         </div>
       </div>
 
-      {/* Deadlines List */}
-      <div className="space-y-3">
-        {filtered.length === 0 ? (
-          <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-2" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Geen openstaande items!
-            </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Alles in deze categorie is netjes afgerond.
-            </p>
-          </div>
-        ) : (
-          filtered.map((item) => {
-            const color = getCourseColor(item.courseId);
-            const isDeadline = item.category === 'deadline';
-            const isExam = item.category === 'exam' || item.category === 'test_pe';
-            const isHomework = item.category === 'homework';
-
-            return (
-              <div
-                key={item.id}
-                onClick={() => onSelectItem(item)}
-                className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer ${
-                  item.completed
-                    ? 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60'
-                    : isDeadline
-                    ? 'bg-white dark:bg-slate-900 border-rose-200 dark:border-rose-900/60 hover:border-rose-400 shadow-sm'
-                    : isExam
-                    ? 'bg-white dark:bg-slate-900 border-amber-200 dark:border-amber-900/60 hover:border-amber-400 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm'
-                }`}
-              >
-                {/* Left side details */}
-                <div className="flex items-start gap-3 flex-1">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggle(item.id, item.completed);
-                    }}
-                    className="pt-0.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer shrink-0"
-                    title={item.completed ? 'Markeer als niet gedaan' : 'Markeer als gedaan'}
-                  >
-                    {item.completed ? (
-                      <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-                    ) : (
-                      <Circle className="w-6 h-6 hover:text-emerald-500" />
-                    )}
-                  </button>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded uppercase ${color?.badge || 'bg-slate-100'}`}>
-                        {item.courseName}
-                      </span>
-                      <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded uppercase ${
-                          isDeadline
-                            ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
-                            : isExam
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
-                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-                        }`}
-                      >
-                        {isDeadline ? 'Deadline' : isExam ? 'Toets / Examen' : 'To Do'}
-                      </span>
-                      {item.weekNumber && (
-                        <span className="text-[11px] text-slate-400 font-semibold">
-                          Lesweek {item.weekNumber}
-                        </span>
-                      )}
-                    </div>
-
-                    <h4 className={`text-base font-bold text-slate-900 dark:text-white ${item.completed ? 'line-through text-slate-400' : ''}`}>
-                      {item.title}
-                    </h4>
-
-                    {item.description && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right side: Date, Weight & Time */}
-                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100 dark:border-slate-800 gap-1.5 shrink-0">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>{formatDutchDate(item.date, { includeYear: true })}</span>
-                  </div>
-
-                  {item.time && (
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      <span>{item.time}</span>
-                    </div>
-                  )}
-
-                  {item.weight && (
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                      Gewicht: {item.weight}
-                    </span>
-                  )}
-                </div>
+      {/* Chronological Blocks */}
+      {displayed.length === 0 ? (
+        <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
+          <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+            Geen openstaande actiepunten!
+          </h3>
+          <p className="text-xs text-zinc-500 mt-1">
+            Alle deadlines en toetsen in deze selectie zijn afgerond.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Phase 1: Lesweken 1-6 */}
+          {phase1.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200/70 dark:border-zinc-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                  1. Eerste Semesterperiode (Lesweek 1 t.e.m. Lesweek 6)
+                </span>
+                <span className="text-[11px] font-mono text-zinc-400">
+                  PPT deadline, Proefexamen Word, Test oral Frans
+                </span>
               </div>
-            );
-          })
-        )}
-      </div>
+              <div className="space-y-2">
+                {phase1.map(renderItemCard)}
+              </div>
+            </div>
+          )}
+
+          {/* Phase 2: Lesweek 7 (Grote Toetsweek) */}
+          {phase2.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200/70 dark:border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                    2. Grote Toetsweek (Lesweek 7: 09/11 – 15/11)
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-amber-700 dark:text-amber-300">
+                  Proefexamen PM (20%), Toets Grammatica (10 pt) & Spelling (5 pt), Test Dico 1 (10%)
+                </span>
+              </div>
+              <div className="space-y-2">
+                {phase2.map(renderItemCard)}
+              </div>
+            </div>
+          )}
+
+          {/* Phase 3: Lesweken 8-12 */}
+          {phase3.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200/70 dark:border-zinc-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                  3. Tweede Semesterperiode (Lesweek 8 t.e.m. Lesweek 12)
+                </span>
+                <span className="text-[11px] font-mono text-zinc-400">
+                  Word brochure deel 1 & 2 (15/100), Schrijfvaardigheidstoets (20 pt), Grammaire (20%)
+                </span>
+              </div>
+              <div className="space-y-2">
+                {phase3.map(renderItemCard)}
+              </div>
+            </div>
+          )}
+
+          {/* Phase 4: Januari Eindexamens */}
+          {phase4.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200/70 dark:border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                    4. Eindexamens Januari 2027
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-zinc-500">
+                  Eindexamens voor alle 5 vakken
+                </span>
+              </div>
+              <div className="space-y-2">
+                {phase4.map(renderItemCard)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
     </div>
   );
 };

@@ -29,10 +29,10 @@ export function generateICal(items: AgendaItem[]): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Academische Jaaragenda//NL',
+    'PRODID:-//UCLL Academische Planning//NL',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Academische Planning 2026-2027',
+    'X-WR-CALNAME:UCLL Academische Planning 2026-2027',
     'X-WR-TIMEZONE:Europe/Brussels'
   ];
 
@@ -84,12 +84,29 @@ export function downloadFile(filename: string, content: string, contentType: str
 }
 
 export function getDaysRemaining(targetDate: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(targetDate);
-  target.setHours(0, 0, 0, 0);
+  // Use simulated academic current date or real date
+  const now = new Date();
+  // If running in November 2026 (or standard academic tracking), calculate relative days:
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const parts = targetDate.split('-').map(Number);
+  const target = new Date(parts[0], parts[1] - 1, parts[2]);
+  
   const diffTime = target.getTime() - today.getTime();
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+}
+
+export function formatDayBadge(dateStr: string) {
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return { dayName: '', dayNum: '', monthName: '' };
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const dayName = date.toLocaleDateString('nl-BE', { weekday: 'short' });
+    const dayNum = date.getDate().toString();
+    const monthName = date.toLocaleDateString('nl-BE', { month: 'short' }).replace('.', '');
+    return { dayName, dayNum, monthName };
+  } catch {
+    return { dayName: '', dayNum: '', monthName: '' };
+  }
 }
 
 export function formatDutchDate(dateStr: string, options: { short?: boolean; includeYear?: boolean } = {}): string {

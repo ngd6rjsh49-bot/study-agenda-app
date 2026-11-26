@@ -144,14 +144,14 @@ export function App() {
   };
 
   const pendingDeadlinesCount = items.filter(
-    (i) => (i.category === 'deadline' || i.category === 'exam') && !i.completed
+    (i) => (i.category === 'deadline' || i.category === 'exam' || i.category === 'test_pe') && !i.completed
   ).length;
 
   const totalDeadlines = items.filter((i) => i.category === 'deadline').length;
   const totalExams = items.filter((i) => i.category === 'exam' || i.category === 'test_pe').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans transition-colors selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-900">
       {/* Header */}
       <Header
         searchTerm={searchTerm}
@@ -165,6 +165,7 @@ export function App() {
         totalDeadlines={totalDeadlines}
         totalExams={totalExams}
         totalCourses={courses.length}
+        pendingDeadlinesCount={pendingDeadlinesCount}
       />
 
       {/* Primary Navigation Tabs */}
@@ -174,7 +175,7 @@ export function App() {
         pendingDeadlinesCount={pendingDeadlinesCount}
       />
 
-      {/* Filter Bar (Active in Calendar, Week, and Deadlines tabs) */}
+      {/* Filter Bar */}
       {(currentTab === 'year' || currentTab === 'month' || currentTab === 'week' || currentTab === 'deadlines') && (
         <CourseFilterBar
           courses={courses}
@@ -188,7 +189,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
         {currentTab === 'year' && (
           <YearOverview
             weeks={weeks}
@@ -199,14 +200,15 @@ export function App() {
               setCurrentTab('week');
             }}
             onSelectItem={setActiveItem}
+            onToggleComplete={handleToggleComplete}
           />
         )}
 
-        {currentTab === 'month' && (
-          <MonthCalendar
+        {currentTab === 'deadlines' && (
+          <DeadlineTracker
             items={filteredItems}
             courses={courses}
-            weeks={weeks}
+            onToggleComplete={handleToggleComplete}
             onSelectItem={setActiveItem}
           />
         )}
@@ -224,11 +226,11 @@ export function App() {
           />
         )}
 
-        {currentTab === 'deadlines' && (
-          <DeadlineTracker
+        {currentTab === 'month' && (
+          <MonthCalendar
             items={filteredItems}
             courses={courses}
-            onToggleComplete={handleToggleComplete}
+            weeks={weeks}
             onSelectItem={setActiveItem}
           />
         )}
@@ -246,43 +248,43 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 transition-colors no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="border-t border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 py-5 transition-colors no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
-              UCLL Academische Jaaragenda & Planning Scanner
+            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+              UCLL Academische Planning
             </span>
-            <span>•</span>
+            <span>·</span>
             <span>Academiejaar 2026–2027</span>
           </div>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsShareModalOpen(true)}
-              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
+              className="text-zinc-800 dark:text-zinc-200 font-semibold hover:underline cursor-pointer"
             >
-              <span>Delen met vriend</span>
+              Delen met vriend
             </button>
-            <span>•</span>
+            <span>·</span>
             <button
               onClick={handleExportICal}
-              className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline cursor-pointer"
             >
-              Kalender Exporteren (.ics)
+              Export .ics
             </button>
-            <span>•</span>
+            <span>·</span>
             <button
               onClick={() => window.print()}
-              className="hover:underline cursor-pointer"
+              className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline cursor-pointer"
             >
-              Afdrukken / PDF
+              Afdrukken
             </button>
-            <span>•</span>
+            <span>·</span>
             <button
               onClick={handleResetToDefault}
-              className="text-rose-500 hover:underline cursor-pointer"
-              title="Zet alle deadlines en vakken terug naar de officiële beginwaarden"
+              className="text-red-500 hover:text-red-600 hover:underline cursor-pointer"
+              title="Herstel alle beginwaarden uit de Toledo bestanden"
             >
-              Reset naar standaardplanning
+              Reset standaardplanning
             </button>
           </div>
         </div>

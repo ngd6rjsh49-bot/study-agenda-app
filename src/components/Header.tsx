@@ -8,8 +8,9 @@ import {
   Search, 
   Moon, 
   Sun,
-  GraduationCap,
-  Share2
+  Share2,
+  AlertCircle,
+  CheckCircle2
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -24,6 +25,7 @@ interface HeaderProps {
   totalDeadlines: number;
   totalExams: number;
   totalCourses: number;
+  pendingDeadlinesCount: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -37,72 +39,56 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleDark,
   totalDeadlines,
   totalExams,
-  totalCourses
+  totalCourses,
+  pendingDeadlinesCount
 }) => {
   return (
-    <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <header className="bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/80 sticky top-0 z-40 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           
-          {/* Logo & Academic Info */}
+          {/* Logo & Academic Title */}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 ring-4 ring-indigo-50 dark:ring-indigo-950/40">
-              <Calendar className="w-6 h-6" />
+            <div className="w-9 h-9 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-mono font-bold text-sm shadow-xs shrink-0">
+              U
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 dark:from-white dark:via-indigo-200 dark:to-slate-200 bg-clip-text text-transparent">
-                  Academische Jaaragenda
+                <h1 className="text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+                  UCLL Academische Planning
                 </h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                  2026 – 2027
+                <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                  2026–2027
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
-                <span>UCLL • Automatische Planning & Deadline Scanner</span>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                5 vakken · {totalDeadlines} deadlines · {totalExams} evaluatiemomenten
               </p>
             </div>
           </div>
 
-          {/* Quick Metrics */}
-          <div className="hidden lg:flex items-center gap-3 text-xs">
-            <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span className="font-semibold text-slate-700 dark:text-slate-300">{totalCourses}</span>
-              <span className="text-slate-500 dark:text-slate-400">Vakken</span>
-            </div>
-            <div className="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-              <span className="font-semibold text-rose-700 dark:text-rose-300">{totalDeadlines}</span>
-              <span className="text-rose-600/80 dark:text-rose-400">Deadlines</span>
-            </div>
-            <div className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span className="font-semibold text-amber-700 dark:text-amber-300">{totalExams}</span>
-              <span className="text-amber-600/80 dark:text-amber-400">Toetsen & Examens</span>
-            </div>
-          </div>
-
-          {/* Search & Actions */}
+          {/* Search & Actions Bar */}
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Search Input */}
-            <div className="relative flex-1 sm:w-52">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            {/* Live Search with keyboard hint */}
+            <div className="relative flex-1 sm:w-60">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Zoek toets, deadline, les..."
+                placeholder="Zoek toets, deadline, vak..."
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition"
+                className="w-full pl-8 pr-8 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-300 transition"
               />
+              <kbd className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-semibold px-1 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-400">
+                /
+              </kbd>
             </div>
 
-            {/* Share / Delen Button */}
+            {/* Share Button */}
             <button
               onClick={onOpenShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95 cursor-pointer"
-              title="Deel met een studiegenoot (Netlify Drop / Zip)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 shadow-xs transition active:scale-95 cursor-pointer"
+              title="Deel met studiegenoot of exporteer naar Netlify"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Delen</span>
@@ -111,38 +97,37 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Upload Button */}
             <button
               onClick={onOpenUpload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-sm hover:from-indigo-700 hover:to-indigo-800 transition active:scale-95 cursor-pointer"
-              title="Upload nieuwe bestanden of bekijk geüploade planningen"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition cursor-pointer"
+              title="Upload extra documenten of inspecteer Toledo scans"
             >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Upload / Scan</span>
+              <Upload className="w-3.5 h-3.5 text-zinc-500" />
+              <span>Bestanden</span>
             </button>
 
             {/* Add Manual Event */}
             <button
               onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-              title="Voeg handmatig een gebeurtenis toe"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition cursor-pointer"
+              title="Voeg handmatig een gebeurtenis of taak toe"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Toevoegen</span>
+              <Plus className="w-3.5 h-3.5 text-zinc-500" />
+              <span className="hidden sm:inline">Nieuw</span>
             </button>
 
             {/* iCal Export */}
             <button
               onClick={onExportICal}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-              title="Exporteer naar Apple / Google Agenda (.ics)"
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+              title="Synchroniseer met Apple Agenda / Google Agenda (.ics)"
             >
-              <Download className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span className="hidden sm:inline">.ics</span>
+              <Download className="w-4 h-4" />
             </button>
 
             {/* Print Button */}
             <button
               onClick={() => window.print()}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-              title="Afdrukken of PDF opslaan"
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+              title="Printbare planning genereren"
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -150,10 +135,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Theme Toggle */}
             <button
               onClick={onToggleDark}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-              title={isDark ? 'Lichte modus' : 'Donkere modus'}
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+              title={isDark ? 'Lichte weergave' : 'Donkere weergave'}
             >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-600" />}
             </button>
           </div>
 

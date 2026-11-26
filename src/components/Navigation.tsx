@@ -24,47 +24,41 @@ export const Navigation: React.FC<NavigationProps> = ({
   const tabs = [
     {
       id: 'year' as TabType,
-      label: 'Jaaroverzicht & Tijdlijn',
-      icon: CalendarRange,
-      desc: 'Semesterroadmap & vakanties'
+      label: 'Overzicht & Tijdlijn',
+      icon: CalendarRange
+    },
+    {
+      id: 'deadlines' as TabType,
+      label: 'Deadlines & Toetsen',
+      icon: CheckSquare,
+      badge: pendingDeadlinesCount > 0 ? pendingDeadlinesCount : undefined
+    },
+    {
+      id: 'week' as TabType,
+      label: 'Wekelijks Rooster',
+      icon: Clock
     },
     {
       id: 'month' as TabType,
       label: 'Maandkalender',
-      icon: CalendarIcon,
-      desc: 'Volledig academiejaar'
-    },
-    {
-      id: 'week' as TabType,
-      label: 'Wekelijks Lesrooster',
-      icon: Clock,
-      desc: 'Week 1 t.e.m. 12'
-    },
-    {
-      id: 'deadlines' as TabType,
-      label: 'Deadlines & To-Do',
-      icon: CheckSquare,
-      badge: pendingDeadlinesCount > 0 ? pendingDeadlinesCount : undefined,
-      desc: 'Aftelling & opdrachten'
+      icon: CalendarIcon
     },
     {
       id: 'matrix' as TabType,
-      label: 'Evaluatiematrix (% & Punten)',
-      icon: TableProperties,
-      desc: 'PE vs Eindexamens'
+      label: 'Evaluatiematrix & Punten',
+      icon: TableProperties
     },
     {
       id: 'files' as TabType,
-      label: 'Geüploade Bestanden (9)',
-      icon: FileText,
-      desc: 'OCR & scans uit Toledo'
+      label: 'Toledo Documenten',
+      icon: FileText
     }
   ];
 
   return (
-    <nav className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <nav className="bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 scrollbar-none">
+        <div className="flex space-x-1 sm:space-x-1.5 overflow-x-auto py-2 scrollbar-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
@@ -72,20 +66,20 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-900'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white dark:text-zinc-900' : 'text-zinc-500'}`} />
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`ml-0.5 px-1.5 py-0.2 rounded-full font-mono text-[10px] font-bold ${
                       isActive
-                        ? 'bg-white text-indigo-700'
-                        : 'bg-rose-500 text-white animate-pulse'
+                        ? 'bg-red-500 text-white'
+                        : 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
                     }`}
                   >
                     {tab.badge}
